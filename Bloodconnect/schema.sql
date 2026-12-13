@@ -1,0 +1,57 @@
+CREATE DATABASE IF NOT EXISTS bloodconnect;
+USE bloodconnect;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('requester', 'donor', 'admin') NOT NULL DEFAULT 'requester',
+  bloodGroup VARCHAR(10) DEFAULT NULL,
+  city VARCHAR(100) DEFAULT NULL,
+  contact VARCHAR(50) DEFAULT NULL,
+  available TINYINT(1) NOT NULL DEFAULT 1,
+  shareContact TINYINT(1) NOT NULL DEFAULT 1,
+  lat DECIMAL(10, 7) DEFAULT NULL,
+  lng DECIMAL(10, 7) DEFAULT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  requesterId INT NOT NULL,
+  bloodGroup VARCHAR(10) NOT NULL,
+  units INT NOT NULL DEFAULT 1,
+  hospital VARCHAR(150) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  requiredDate DATE NOT NULL,
+  emergency TINYINT(1) NOT NULL DEFAULT 0,
+  urgency ENUM('Normal', 'Critical') NOT NULL DEFAULT 'Normal',
+  status ENUM('Pending', 'Donor Found', 'Accepted', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Pending',
+  lat DECIMAL(10, 7) DEFAULT NULL,
+  lng DECIMAL(10, 7) DEFAULT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (requesterId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS responses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  requestId INT NOT NULL,
+  donorId INT NOT NULL,
+  message VARCHAR(255) DEFAULT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_donor_request (requestId, donorId),
+  FOREIGN KEY (requestId) REFERENCES requests(id) ON DELETE CASCADE,
+  FOREIGN KEY (donorId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  reporterId INT NOT NULL,
+  requestId INT DEFAULT NULL,
+  reason VARCHAR(255) NOT NULL,
+  status ENUM('Open', 'Resolved', 'Dismissed') NOT NULL DEFAULT 'Open',
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (reporterId) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (requestId) REFERENCES requests(id) ON DELETE SET NULL
+);
